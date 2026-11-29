@@ -73,6 +73,8 @@ void SetupOTA() {
 
     ArduinoOTA.setPort(3232);
     ArduinoOTA.setHostname(deviceName.c_str());
+    ArduinoOTA.setMdnsEnabled(false);   // mDNS already started in SetupWiFi() as primapomphuis.local —
+                                        // without this OTA restarts it under the System Name (spaces = no .local name)
 
     ArduinoOTA
         .onStart([]() {
