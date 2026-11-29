@@ -98,6 +98,15 @@ up, hold **BOOT (0)**, tap **RST**, release **BOOT** and try again.
    such as a remote pump controller reach it by IP), press **SAVE & RESTART**.
 4. Put the phone back on your WiFi and open the fixed IP (or `http://primapomphuis.local/`).
 
+> **`.local` name does not open?** With one normal home router it just works. With
+> **several access points / mesh WiFi** (e.g. TP-Link Omada, UniFi, Deco) the name often
+> only works when your phone or PC is on the **same access point** as the controller:
+> these systems can filter mDNS (the messages behind `.local` names). In the WiFi
+> controller, on the 2.4 GHz network the controller uses, turn off **mDNS** filtering
+> (Omada: WLAN → Multicast/Broadcast Management → Multicast Filtering → untick **mDNS**)
+> or allow mDNS between the access points. Many Android phones cannot open `.local`
+> names at all. The fixed IP always works.
+
 More networks: **SETTINGS → WiFi Networks**. Hold **BOOT** while powering up to open
 the setup hotspot again. If no saved network can be reached for about 4 minutes,
 the hotspot opens by itself for 5 minutes, then the controller restarts and tries again.

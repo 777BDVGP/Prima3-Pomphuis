@@ -54,6 +54,11 @@ borehole &mdash; on a WEMOS LOLIN S3 Mini (ESP32-S3). Everything runs in a web p
 <li>Pick your network, type the password and give it a <b>fixed IP</b>, press <b>SAVE &amp; RESTART</b>.</li>
 <li>Put the phone back on your normal WiFi and open the fixed IP (or <code>http://primapomphuis.local/</code>).</li>
 </ol>
+<div class="note"><b><code>.local</code> name does not open?</b> With one normal home router it just works.
+With <b>several access points / mesh WiFi</b> (TP-Link Omada, UniFi, Deco &hellip;) it often only works on the
+controller's own access point, because the system filters mDNS. In the WiFi controller, on the 2.4&nbsp;GHz network,
+turn off <b>mDNS filtering</b> (Omada: WLAN &rarr; Multicast/Broadcast Management &rarr; Multicast Filtering &rarr;
+untick mDNS). Many Android phones cannot open <code>.local</code> names at all &mdash; the fixed IP always works.</div>
 <p>More networks: <b>SETTINGS &rarr; WiFi Networks</b> lists them with <b>DELETE</b> and <b>ADD NETWORK</b>
 (passwords are never shown). The controller tries the saved networks in range, strongest first &mdash; and when
 several access points share one network name (mesh / multi-AP), the strongest of them. Hold <b>BOOT</b> while
