@@ -1,0 +1,93 @@
+// =============================================================================
+// 24_VersionHistory.cpp — /VersionHistory.txt on the FILES page (1.1.7)
+// =============================================================================
+// The history of the firmware versions and what they brought, newest first.
+// The text lives in the firmware (below); SetupVersionHistory() writes it to
+// SPIFFS at start when the file is missing or differs from this firmware's
+// text, so after every update FILES -> VersionHistory.txt shows the current
+// list.  Deleting the file on FILES is harmless: it is written again at the
+// next start.  Same as RainGauge 1.12.2 / Hydro17 2.0.7.
+//
+// MAINTAIN: with every FW_VERSION bump, add a new block at the TOP of
+// VERSION_HISTORY (version, date, one line per change, plain words).
+// =============================================================================
+
+#include <Arduino.h>
+#include "all_includes.h"
+
+static const char* VH_FILE = "/VersionHistory.txt";
+
+static const char VERSION_HISTORY[] PROGMEM = R"TXT(
+1.1.7  (29 Nov 2026)
+- Weak WiFi signal (below -75 dBm for 3 minutes): the controller looks for a
+  stronger access point of the same network and moves to it.
+- New file VersionHistory.txt on the FILES page (this list); a note on ABOUT
+  under CHECK FOR UPDATE.
+
+1.1.6  (29 Nov 2026)
+- WiFi page: "Networks in range" drop-down + SCAN AGAIN in the Add a network
+  box; picking one fills in the name.
+
+1.1.5  (29 Nov 2026)
+- ABOUT: NETWORK block (WiFi network, signal, IP, gateway / subnet, mDNS, MAC);
+  firmware, IP and MAC shown only once.
+- ABOUT: UPLOAD & INSTALL (.bin file) and RESET ASP removed - firmware only
+  from GitHub or a PC; WiFi networks on SETTINGS -> WiFi Networks.
+
+1.1.4  (29 Nov 2026)
+- The .local name stays primapomphuis.local (the PC upload service no
+  longer restarted it under the System Name).
+
+1.1.3  (28 Nov 2026)
+- Zone setting "Respect Rain" renamed "Respect Rain Gauge Recommendation".
+
+1.1.2  (28 Nov 2026)
+- Irrigation Log: a "Started:" line for every zone start and a "Skipped:"
+  line with the reason (rain gauge / suspended) for every skip.
+- SETTINGS rain gauge badge orange when the gauge says skip but no zone
+  listens to it.
+
+1.1.1  (24 Nov 2026)
+- SETTINGS: "Show PC Upload (OTA) on ABOUT" (default off).
+- ABOUT: PROJECT DETAILS table.
+
+1.1.0  (24 Nov 2026)
+- WiFi: several saved networks, the strongest in range first, and the
+  strongest access point of a mesh network; setup hotspot Prima3-Setup
+  (hold BOOT at power-on); WiFi page to add / delete networks.
+- ABOUT: FIRMWARE UPDATE - CHECK FOR UPDATE / INSTALL FROM GITHUB.
+
+Before 1.1.0  (March - November 2026)
+- Nov 2026: irrigation can follow a Rain Gauge on the network (SETTINGS
+  badge); firmware version on ABOUT.
+- Sep 2026: moved to the WEMOS S3 Mini board, everything in one loop,
+  gateway keepalive (the router never drops the controller).
+- Jun 2026: remote pump start / stop / status for another controller,
+  midnight reboot fix, low-memory reboot guard.
+- May 2026: NTFY phone messages, own WiFi setup page, suspend calendar
+  fixes, memory protection, page layout updates.
+- Apr 2026: four separate log files with reports, filter pump fixes,
+  every reboot cause logged; installed for production on 22 April 2026.
+- Mar 2026: first versions - tank, borehole, filter pump, irrigation zones
+  and valve configurations, web pages.
+)TXT";
+
+// Called once from setup() after WiFi / time.
+void SetupVersionHistory(){
+	String head = "PRIMA3 POMPHUIS - VERSION HISTORY   (installed: " FW_VERSION ")";
+	size_t want = head.length() + 1 + strlen_P(VERSION_HISTORY);
+	File fr = SPIFFS.open(VH_FILE, "r");
+	if (fr){
+		size_t have = fr.size();
+		String first = fr.readStringUntil('\n');
+		fr.close();
+		first.trim();
+		if (first == head && have == want) return; // already this exact list
+	}
+	File fw = SPIFFS.open(VH_FILE, "w");
+	if (!fw) return;
+	fw.print(head);
+	fw.print("\n");
+	fw.print(FPSTR(VERSION_HISTORY));
+	fw.close();
+}

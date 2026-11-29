@@ -643,6 +643,102 @@ void handleWifiNetDelete(AsyncWebServerRequest *request){
 static volatile int  wnScanState = 0;      // 0 idle, 1 requested, 2 scanning, 3 done
 static String        wnScanJson;           // written by loop() before state 3
 
+
+// ── Weak signal: move to a stronger access point (RainGauge 1.12.3 / Hydro17 2.0.8 / Prima3 1.1.7) ──
+// The signal is read every minute.  Below ROAM_WEAK_DBM for 3 readings in a
+// row, a background scan (WiFi.scanNetworks(true) — the connection stays up)
+// looks for the same network on another access point.  One at least
+// ROAM_BETTER_DB stronger → join that AP directly (a few seconds off-line, the
+// fixed IP is kept).  None → no new scan for ROAM_RETRY_MS.  If the move does
+// not connect within ROAM_JOIN_MS, the network is joined again normally
+// (strongest AP).  Runs from MaintainWifiNets() in loop(); never during OTA.
+#ifndef ROAM_WEAK_DBM
+#define ROAM_WEAK_DBM    -75
+#endif
+#define ROAM_BETTER_DB   8
+#define ROAM_CHECK_MS    60000UL
+#define ROAM_RETRY_MS    (30UL * 60000UL)
+#define ROAM_JOIN_MS     15000UL
+
+static int      roamState = 0;           // 0 watching, 1 scanning, 2 moving
+static int      roamWeak  = 0;           // weak readings in a row
+static uint32_t roamLastMs = 0, roamNextScanMs = 0, roamStartMs = 0;
+static bool     roamNoneLogged = false;  // "no stronger AP" logged once per weak spell
+static String   roamSsid, roamPass;
+
+static void wifiRoamStep(){
+	uint32_t now = millis();
+	if (roamState == 0){
+		if (now - roamLastMs < ROAM_CHECK_MS) return;
+		roamLastMs = now;
+		if (WiFi.status() != WL_CONNECTED){ roamWeak = 0; return; }
+		int rssi = WiFi.RSSI();
+		if (rssi == 0 || rssi >= ROAM_WEAK_DBM){ roamWeak = 0; roamNoneLogged = false; return; }
+		if (++roamWeak < 3) return;
+		if (roamNextScanMs && (int32_t)(now - roamNextScanMs) < 0) return;
+		if (wnScanState == 1 || wnScanState == 2) return;              // the SETTINGS scan is busy
+		WiFi.scanDelete();
+		if (WiFi.scanNetworks(true) == WIFI_SCAN_FAILED){ roamNextScanMs = now + ROAM_RETRY_MS; return; }
+		roamStartMs = now;
+		roamState   = 1;
+		return;
+	}
+	if (roamState == 1){
+		int n = WiFi.scanComplete();
+		if (n == WIFI_SCAN_RUNNING){ if (now - roamStartMs < 15000) return; n = 0; }
+		if (n < 0) n = 0;
+		roamState      = 0;
+		roamNextScanMs = now + ROAM_RETRY_MS;
+		String ssid = WiFi.SSID();
+		int cur = WiFi.RSSI(), best = -1;
+		uint8_t curB[6] = { 0 };
+		const uint8_t* cb = WiFi.BSSID();
+		if (cb) memcpy(curB, cb, 6);
+		for (int i = 0; i < n; i++){
+			if (WiFi.SSID(i) != ssid) continue;
+			if (memcmp(WiFi.BSSID(i), curB, 6) == 0) continue;           // the AP we are on
+			if (best < 0 || WiFi.RSSI(i) > WiFi.RSSI(best)) best = i;
+		}
+		if (best < 0 || WiFi.RSSI(best) < cur + ROAM_BETTER_DB){
+			if (!roamNoneLogged)
+				SaveGenReport("WiFi: weak signal (" + String(cur) + " dBm) - no stronger access point of " + ssid + " in range");
+			roamNoneLogged = true;
+			WiFi.scanDelete();
+			return;
+		}
+		uint8_t bssid[6];
+		memcpy(bssid, WiFi.BSSID(best), 6);
+		int    ch = WiFi.channel(best), r = WiFi.RSSI(best);
+		String bs = WiFi.BSSIDstr(best);
+		WiFi.scanDelete();
+		SaveGenReport("WiFi: weak signal (" + String(cur) + " dBm on AP " + WiFi.BSSIDstr() + ") - moving to AP " + bs +
+		              " (channel " + String(ch) + ", " + String(r) + " dBm)");
+		roamSsid = ssid;
+		roamPass = WiFi.psk();
+		WiFi.begin(roamSsid.c_str(), roamPass.c_str(), ch, bssid, true);
+		roamStartMs = now;
+		roamWeak    = 0;
+		roamState   = 2;
+		return;
+	}
+	// roamState 2: moving to the stronger AP
+	if (WiFi.status() == WL_CONNECTED){
+		roamState  = 0;
+		roamLastMs = now;
+		do{}while(0);
+		SaveGenReport("WiFi: now on AP " + WiFi.BSSIDstr() + " (channel " + String(WiFi.channel()) + ", " + String(WiFi.RSSI()) + " dBm)");
+		return;
+	}
+	if (now - roamStartMs > ROAM_JOIN_MS){
+		SaveGenReport("WiFi: move to the stronger AP failed - joining " + roamSsid + " again (strongest AP)");
+		WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
+		WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
+		WiFi.begin(roamSsid.c_str(), roamPass.c_str());
+		roamState  = 0;
+		roamLastMs = now;
+	}
+}
+
 void handleWifiScan(AsyncWebServerRequest *request){
 	if (request->hasArg("start")){
 		if (wnScanState != 1 && wnScanState != 2) wnScanState = 1;
@@ -667,6 +763,7 @@ static String jsonEsc(const String& s){
 static void wifiScanStep(){
 	static uint32_t startMs = 0;
 	if (wnScanState == 1){
+		if (roamState == 1) return;                               // weak-signal scan busy: wait
 		WiFi.scanDelete();
 		if (WiFi.scanNetworks(true) == WIFI_SCAN_FAILED){        // true = async, returns at once
 			wnScanJson  = "{\"status\":\"done\",\"nets\":[]}";
@@ -717,6 +814,7 @@ static void wifiScanStep(){
 // Called every 10 ms from loop().
 void MaintainWifiNets(){
 	wifiScanStep();
+	wifiRoamStep();                 // weak signal: move to a stronger access point
 	if (wnAddReq){
 		addNet(wnPendingAdd);
 		SaveGenReport("WiFi: network " + wnPendingAdd.ssid + " added on the WiFi page" +

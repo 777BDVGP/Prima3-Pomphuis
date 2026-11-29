@@ -201,6 +201,7 @@ void setup(){
 	else {
 		DEBUG_PRINTLN("Server has been Connected!");
 		SetupTime();               // Start NTP sync (za.pool.ntp.org, UTC+2)
+		SetupVersionHistory();     // /VersionHistory.txt for FILES (24_VersionHistory.cpp)
 		SetupAbout();              // Record USB-flash download date if buildStamp changed
 		SetupOTA();                // Arm ArduinoOTA — records download date on every OTA upload
 		SetupWebPage();            // Register HTTP routes and open WebSocket

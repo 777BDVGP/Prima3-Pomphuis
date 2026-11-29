@@ -236,5 +236,6 @@ void appendFwUpdateBlock(){
 	              "<div class='btns'>"
 	              "<button class='btn btn-bl' onclick=\"fetch('/fwcheck',{method:'POST'})\">CHECK FOR UPDATE</button>"
 	              "<button class='btn btn-gr' onclick=\"if(confirm('Install the version from GitHub?\\n\\nThe controller downloads it (about a minute) and restarts.\\nSettings and logs are kept.'))fetch('/fwinstall',{method:'POST'})\">INSTALL FROM GITHUB</button>"
-	              "</div>");   // .bin upload removed in 1.1.5 - firmware only from GitHub / PlatformIO
+	              "</div>"
+	              "<div style='font-size:12px;color:#475569;text-align:center;margin:6px 0'>To see what changed in each version, go to the FILES page and view <b>VersionHistory.txt</b>.</div>");   // .bin upload removed in 1.1.5 - firmware only from GitHub / PlatformIO
 }

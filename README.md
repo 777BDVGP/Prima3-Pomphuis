@@ -107,7 +107,7 @@ up, hold **BOOT (0)**, tap **RST**, release **BOOT** and try again.
 > or allow mDNS between the access points. Many Android phones cannot open `.local`
 > names at all. The fixed IP always works.
 
-More networks: **SETTINGS → WiFi Networks** (a *Networks in range* drop-down fills in the name). Hold **BOOT** while powering up to open
+More networks: **SETTINGS → WiFi Networks** (a *Networks in range* drop-down fills in the name). If the signal stays weak (below −75 dBm for 3 minutes) the controller looks for a stronger access point of the same network and moves to it (logged). Hold **BOOT** while powering up to open
 the setup hotspot again. If no saved network can be reached for about 4 minutes,
 the hotspot opens by itself for 5 minutes, then the controller restarts and tries again.
 
@@ -148,7 +148,8 @@ install page; **INSTALL FROM GITHUB** downloads and installs it (not while a zon
 irrigates or the borehole pump runs). Settings and logs are kept; a failed
 download leaves the old firmware running. Without internet at the controller:
 install with a USB cable from the install page (uploading a `.bin` on the ABOUT
-page was removed in 1.1.5).
+page was removed in 1.1.5). What changed in each version: **FILES** page → view
+`VersionHistory.txt` (written by the firmware, always matching the installed version).
 
 ## Building the firmware yourself
 
