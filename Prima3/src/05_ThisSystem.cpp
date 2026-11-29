@@ -208,6 +208,7 @@ void AddRoutes(){
 	server.on("/wifi",               handleWifiNets);         // WiFi Networks page (05_WiFi.cpp)
 	server.on("/wifinet/add",    HTTP_POST, handleWifiNetAdd);    // Add a network    (05_WiFi.cpp)
 	server.on("/wifinet/delete", HTTP_POST, handleWifiNetDelete); // Delete a network (05_WiFi.cpp)
+	server.on("/wifiscan",           handleWifiScan);         // Networks in range (05_WiFi.cpp)
 	server.on("/removewifi",         handleRemoveWifi);       // Remove WiFi & reboot(12_Settings.cpp)
 
 	// ── NTFY Push Notifications ──────────────────────────────────────────────

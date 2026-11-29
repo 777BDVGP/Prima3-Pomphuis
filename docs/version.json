@@ -1,5 +1,5 @@
 {
-  "version": "1.1.5",
+  "version": "1.1.6",
   "bin": "firmware/prima3.bin",
-  "notes": "1.1.5: ABOUT NETWORK block; .bin upload and RESET ASP removed"
+  "notes": "1.1.6: networks in range drop-down on the WiFi page"
 }

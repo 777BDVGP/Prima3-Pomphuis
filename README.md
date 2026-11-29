@@ -107,7 +107,7 @@ up, hold **BOOT (0)**, tap **RST**, release **BOOT** and try again.
 > or allow mDNS between the access points. Many Android phones cannot open `.local`
 > names at all. The fixed IP always works.
 
-More networks: **SETTINGS → WiFi Networks**. Hold **BOOT** while powering up to open
+More networks: **SETTINGS → WiFi Networks** (a *Networks in range* drop-down fills in the name). Hold **BOOT** while powering up to open
 the setup hotspot again. If no saved network can be reached for about 4 minutes,
 the hotspot opens by itself for 5 minutes, then the controller restarts and tries again.
 

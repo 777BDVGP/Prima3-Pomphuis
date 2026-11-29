@@ -264,6 +264,7 @@ void   ClearWifiSettings();
 void   handleWifiNets(AsyncWebServerRequest *request);
 void   handleWifiNetAdd(AsyncWebServerRequest *request);
 void   handleWifiNetDelete(AsyncWebServerRequest *request);
+void   handleWifiScan(AsyncWebServerRequest *request);
 void   MaintainWifiNets();
 
 // ─── 22_Update.cpp ────────────────────────────────────────────────────────────
