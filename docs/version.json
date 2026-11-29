@@ -1,5 +1,5 @@
 {
-  "version": "1.1.4",
+  "version": "1.1.5",
   "bin": "firmware/prima3.bin",
-  "notes": "1.1.4: primapomphuis.local works again (mDNS name kept)"
+  "notes": "1.1.5: ABOUT NETWORK block; .bin upload and RESET ASP removed"
 }

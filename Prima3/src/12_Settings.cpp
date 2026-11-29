@@ -428,34 +428,8 @@ void handleStopBorehole(AsyncWebServerRequest *request) {
 }
 
 // =============================================================================
-// WiFiManager Reset
+// WiFi Networks button
 // =============================================================================
-
-// -----------------------------------------------------------------------------
-// webResetASPButton
-// Returns an HTML button that navigates to /resetasp when clicked.
-// Displayed on the Settings page alongside the UPDATE and REBOOT buttons.
-// Styled to match webRebootButton() in 08_Home.cpp.
-// -----------------------------------------------------------------------------
-void webResetASPButton()
-{
-	appendHtmlStr("<div><br></div><div><b><a>");
-	appendHtmlStr("<b><a><input type=\"button\" id=\"RESETASP\" onclick=\"window.location.href='/resetasp'\" style=\"font-size:14px;background-color:#dc2626;color:#fff;border:none;padding:6px 14px;border-radius:4px;cursor:pointer\" value=\"RESET ASP\"</a></b></div>");
-}
-
-// -----------------------------------------------------------------------------
-// handleResetASP  (GET /resetasp)
-// Deletes the saved (extra) WiFi networks (/WiFiConfig.json), logs the event,
-// then restarts.  On reboot the controller joins the built-in network(s) from
-// wifi_secrets.h; the Prima3-Setup hotspot opens only if none can be reached.
-// -----------------------------------------------------------------------------
-void handleResetASP(AsyncWebServerRequest *request) {
-	SaveGenReport F("WiFi reset triggered by RESET ASP");
-	request->send(200, "text/plain", "Resetting WiFi settings and restarting...");
-	delay(500);
-	ClearWifiSettings();
-	ESP.restart();
-}
 
 // -----------------------------------------------------------------------------
 // webWifiEditButton

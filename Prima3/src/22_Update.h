@@ -1,7 +1,7 @@
 #pragma once
 
 // =============================================================================
-// 22_Update.h — Firmware update from GitHub or from an uploaded .bin (ABOUT)
+// 22_Update.h — Firmware update from GitHub (ABOUT)
 // =============================================================================
 // Ported from RAINGAUGE/RainGauge_PIO 22_Update (2026-11-24).
 // ABOUT page, "FIRMWARE UPDATE":
@@ -9,9 +9,9 @@
 //   CHECK FOR UPDATE  reads FW_UPDATE_URL "version.json" from GitHub Pages:
 //                     {"version":"1.1.0","bin":"firmware/prima3.bin","notes":"..."}
 //   INSTALL           downloads that .bin into the spare OTA slot and restarts.
-//   UPLOAD .bin       a file chosen on a PC / phone (POST /update).
+//   (UPLOAD .bin from a PC / phone was removed in 1.1.5.)
 //
-// Both ways write the NEW firmware into the spare app partition (2 x 1.5 MB,
+// INSTALL writes the NEW firmware into the spare app partition (2 x 1.5 MB,
 // partitions_ota.csv); the controller only switches to it when the whole
 // image arrived and verified.  A broken download / wrong file leaves the
 // running firmware untouched.  Settings and logs (SPIFFS) are never touched.
@@ -37,4 +37,4 @@
 	inline String FwBinPath  = "";      // "firmware/prima3.bin" from version.json
 	inline String FwNotes    = "";
 	inline String FwStatus   = "-";     // shown live on ABOUT
-	inline volatile bool FwBusy = false;  // an update (GitHub or upload) is running
+	inline volatile bool FwBusy = false;  // a GitHub update is running

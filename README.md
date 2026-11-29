@@ -44,7 +44,7 @@ one borehole. Everything is a web page on your own WiFi — no cloud, no app.
   strongest network in range and the **strongest access point** when several
   share one WiFi name (mesh / multi-AP). Setup hotspot **Prima3-Setup** for a new
   board or when no network can be reached.
-- **ABOUT** — **firmware update from GitHub** (CHECK / INSTALL) or from an uploaded `.bin`.
+- **ABOUT** — network, **firmware update from GitHub** (CHECK / INSTALL).
 - **Safety** — software watchdog, gateway ping (reboots after 5 min without the
   router), reboot when WiFi is lost for 60 s, nightly reboot at 00:13, heap guard.
 
@@ -147,7 +147,8 @@ On the **ABOUT** page: **CHECK FOR UPDATE** compares the version with the one on
 install page; **INSTALL FROM GITHUB** downloads and installs it (not while a zone
 irrigates or the borehole pump runs). Settings and logs are kept; a failed
 download leaves the old firmware running. Without internet at the controller:
-download [`prima3.bin`](docs/firmware/prima3.bin) and use **UPLOAD & INSTALL**.
+install with a USB cable from the install page (uploading a `.bin` on the ABOUT
+page was removed in 1.1.5).
 
 ## Building the firmware yourself
 

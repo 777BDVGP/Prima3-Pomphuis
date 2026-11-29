@@ -446,6 +446,10 @@ void ClearWifiSettings(){
 	DEBUG_PRINTLN("WiFi: saved networks removed");
 }
 
+String WiFiHostName(){
+	return WIFI_HOSTNAME;   // mDNS: http://<name>.local/
+}
+
 bool SetupWiFi() {
 	WiFi.persistent(false);          // our own file, not the IDF NVS copy
 	WiFi.setHostname(WIFI_HOSTNAME);

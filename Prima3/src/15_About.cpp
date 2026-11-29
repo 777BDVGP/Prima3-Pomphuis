@@ -3,12 +3,13 @@
 // =============================================================================
 // Implements ArduinoOTA setup (with watchdog guard), the About web page,
 // and About.json persistence (ip, gateway, subnet, dns).
-// The About page is read-only: a 2-column OTA table, REBOOT/RESET ASP buttons,
+// The About page is read-only: OTA table (optional), NETWORK, FIRMWARE UPDATE, REBOOT,
 // and a centred project-info block.  System Name is edited on the Settings page.
 // =============================================================================
 
 #include <Arduino.h>
 #include "all_includes.h"
+#include "05_WiFi.h"      // WiFiSource, WiFiHostName() for the NETWORK block
 
 // ─── SPIFFS path for About.json ───────────────────────────────────────────────
 static constexpr const char* ABOUT_FILE_PATH = "/About.json";
@@ -160,15 +161,35 @@ static void buildProjectInfoDiv() {
     // Same look as the FIRMWARE UPDATE block (appendFwUpdateBlock, 22_Update.cpp).
     appendHtmlStr("<div style='text-align:center;font-weight:800;letter-spacing:2px;color:#0284c7;font-size:15px;margin:14px 0 4px'>PROJECT DETAILS</div>"
                   "<table><tr><td>Project</td><td>Prima3 Pomphuis</td></tr>"
-                  "<tr><td>Firmware</td><td>" FW_VERSION "</td></tr>"
                   "<tr><td>Build Date</td><td>");
     appendHtmlStr(buildDate);
     appendHtmlStr("</td></tr>"
                   "<tr><td>PCB</td><td>WEMOS_ESP32_2S_V5</td></tr>"
                   "<tr><td>Board</td><td>WEMOS LOLIN S3 Mini</td></tr>"
-                  "<tr><td>IP</td><td>");
+                  "</table>");   // firmware: FIRMWARE UPDATE "Installed"; IP / MAC: NETWORK
+}
+
+// -----------------------------------------------------------------------------
+// buildNetworkDiv
+// NETWORK block (same look as FIRMWARE UPDATE / PROJECT DETAILS): WiFi network,
+// signal, IP, gateway / subnet, mDNS name (a link) and MAC.  Values at page load.
+// -----------------------------------------------------------------------------
+static void buildNetworkDiv() {
+    String mdns = "http://" + WiFiHostName() + ".local/";
+    appendHtmlStr("<div style='text-align:center;font-weight:800;letter-spacing:2px;color:#0284c7;font-size:15px;margin:14px 0 4px'>NETWORK</div>"
+                  "<table><tr><td>WiFi Network</td><td>");
+    appendHtmlStr((WiFi.SSID() + "  (" + WiFiSource + ")").c_str());
+    appendHtmlStr("</td></tr><tr><td>Signal (dBm)</td><td>");
+    appendHtmlStr((String(WiFi.RSSI()) + " dBm").c_str());
+    appendHtmlStr("</td></tr><tr><td>IP Address</td><td>");
     appendHtmlStr(WiFi.localIP().toString().c_str());
-    appendHtmlStr("</td></tr><tr><td>MAC</td><td>");
+    appendHtmlStr("</td></tr><tr><td>Gateway / Subnet</td><td>");
+    appendHtmlStr((WiFi.gatewayIP().toString() + "  /  " + WiFi.subnetMask().toString()).c_str());
+    appendHtmlStr("</td></tr><tr><td>mDNS</td><td><a href='");
+    appendHtmlStr(mdns.c_str());
+    appendHtmlStr("'>");
+    appendHtmlStr(mdns.c_str());
+    appendHtmlStr("</a></td></tr><tr><td>MAC Address</td><td>");
     appendHtmlStr(WiFi.macAddress().c_str());
     appendHtmlStr("</td></tr></table>");
 }
@@ -181,8 +202,9 @@ static void buildProjectInfoDiv() {
 // handleAbout  (GET /about)
 // Builds and serves the About page:
 //   1. OTA info table (read-only, 2 columns via WT_* system)
-//   2. REBOOT and RESET ASP buttons
-//   3. Centred project info block (Project, Build Date, PCB)
+//   2. REBOOT button
+//   3. NETWORK, FIRMWARE UPDATE, buttons
+//   4. PROJECT DETAILS (Project, Build Date, PCB, Board)
 // -----------------------------------------------------------------------------
 void handleAbout(AsyncWebServerRequest *request) {
     if (!beginHtmlStream(request)) return;
@@ -195,9 +217,9 @@ void handleAbout(AsyncWebServerRequest *request) {
     // PC upload (ArduinoOTA) rows: only with SETTINGS "Show PC Upload (OTA) on
     // ABOUT".  ArduinoOTA itself stays on either way — hiding is cosmetic.
     if (Params->ShowOtaInfo) appendHtmlBuf(PageBuf, getPageBufLen());
+    buildNetworkDiv();                            // NETWORK
     appendFwUpdateBlock();                        // FIRMWARE UPDATE (22_Update.cpp)
     webRebootButton();                            
-    webResetASPButton();                          
     buildProjectInfoDiv();                        
     appendHtmlStr(webHTMLEnd);
     sendHtmlPage(request);

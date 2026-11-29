@@ -234,8 +234,6 @@ void   handleStopBorehole(AsyncWebServerRequest *request);
 void   handlePumpStart(AsyncWebServerRequest *request);
 void   handlePumpStop(AsyncWebServerRequest *request);
 void   handlePumpStatus(AsyncWebServerRequest *request);
-void   webResetASPButton();
-void   handleResetASP(AsyncWebServerRequest *request);
 void   webWifiEditButton();
 void   handleRemoveWifi(AsyncWebServerRequest *request);
 void   appendSettingsActionButtons();
@@ -261,6 +259,7 @@ void   handleTestNtfy2(AsyncWebServerRequest *request);
 
 // ─── 05_WiFi.cpp ──────────────────────────────────────────────────────────────
 bool   SetupWiFi();
+String WiFiHostName();
 void   ClearWifiSettings();
 void   handleWifiNets(AsyncWebServerRequest *request);
 void   handleWifiNetAdd(AsyncWebServerRequest *request);
@@ -270,8 +269,6 @@ void   MaintainWifiNets();
 // ─── 22_Update.cpp ────────────────────────────────────────────────────────────
 void   handleFwCheck(AsyncWebServerRequest* r);
 void   handleFwInstall(AsyncWebServerRequest* r);
-void   handleFwUploadData(AsyncWebServerRequest* request, String filename, size_t index, uint8_t* data, size_t len, bool final);
-void   handleFwUploadDone(AsyncWebServerRequest* request);
 void   MaintainFwUpdate();
 void   SendFwValues();
 void   appendFwUpdateBlock();

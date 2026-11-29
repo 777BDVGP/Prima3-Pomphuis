@@ -24,3 +24,4 @@
 	inline String WiFiSource = "";   // "saved" or "built-in"
 
 bool SetupWiFi();
+String WiFiHostName();

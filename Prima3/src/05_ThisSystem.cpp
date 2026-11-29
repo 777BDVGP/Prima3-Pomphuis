@@ -177,7 +177,6 @@ void AddRoutes(){
 	server.on("/about",              handleAbout);            // About / OTA       (15_About.cpp)
 	server.on("/fwcheck",    HTTP_POST, handleFwCheck);          // ABOUT "CHECK FOR UPDATE" (22_Update.cpp)
 	server.on("/fwinstall",  HTTP_POST, handleFwInstall);        // ABOUT "INSTALL FROM GITHUB"
-	server.on("/update",     HTTP_POST, handleFwUploadDone, handleFwUploadData);  // ABOUT ".bin upload"
 
 	// ── Irrigation ────────────────────────────────────────────────────────────
 	server.on("/irrigation",         handleIrrigation);       // Zone list         (09_Irrigation.cpp)
@@ -206,7 +205,6 @@ void AddRoutes(){
 	server.on("/pumpstart",          handlePumpStart);        // Remote start API  (12_Settings.cpp)
 	server.on("/pumpstop",           handlePumpStop);         // Remote stop API   (12_Settings.cpp)
 	server.on("/pumpstatus",         handlePumpStatus);       // Remote status API (12_Settings.cpp)
-	server.on("/resetasp",           handleResetASP);         // Reset WiFi        (12_Settings.cpp)
 	server.on("/wifi",               handleWifiNets);         // WiFi Networks page (05_WiFi.cpp)
 	server.on("/wifinet/add",    HTTP_POST, handleWifiNetAdd);    // Add a network    (05_WiFi.cpp)
 	server.on("/wifinet/delete", HTTP_POST, handleWifiNetDelete); // Delete a network (05_WiFi.cpp)
