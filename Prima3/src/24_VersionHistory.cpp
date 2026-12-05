@@ -18,6 +18,12 @@
 static const char* VH_FILE = "/VersionHistory.txt";
 
 static const char VERSION_HISTORY[] PROGMEM = R"TXT(
+1.2.4  (5 Dec 2026)
+- The suspend calendar waits for the real time after a start. Before, the
+  clock read 1 Jan 1970 (a Thursday) for the first minute, so the Thursday
+  suspend was applied and released again, and a Thursday "once" suspend
+  could be cleared by mistake.
+
 1.2.3  (5 Dec 2026)
 - INSTALL FROM GITHUB no longer loses the WiFi network: the built-in network
   is now written into the saved networks at every start, so the GitHub

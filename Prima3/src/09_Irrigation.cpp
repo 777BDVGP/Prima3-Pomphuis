@@ -915,6 +915,12 @@ void IrrigationShedule() {
 	//   Intra-day reboot on the same calendar day.
 	//   Apply step a (Suspend) only — today's flags are still in SPIFFS and will
 	//   correctly re-raise SUSPEND_IRRI if needed.  Never touch Once on reboot.
+	//
+	// 1.2.4: waits for the real time (NTP).  Before that the clock reads
+	// 1970-01-01 (a Thursday): the Thursday suspend was applied for a minute,
+	// and LastProcessedDay was saved as Thursday, so the real day then looked
+	// like a midnight and could clear a Thursday "Once" by mistake.
+	if (time(nullptr) > 1700000000)
 	{
 		static bool bootProcessed = false;
 		int calIdx = WeekDay - 1;   // WeekDay 1-based (1=Sun…7=Sat) → array 0-based

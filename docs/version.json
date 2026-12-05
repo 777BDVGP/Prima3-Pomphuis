@@ -1,5 +1,5 @@
 {
-  "version": "1.2.3",
+  "version": "1.2.4",
   "bin": "firmware/prima3.bin",
-  "notes": "WiFi kept after a GitHub install"
+  "notes": "Suspend calendar waits for the clock"
 }
