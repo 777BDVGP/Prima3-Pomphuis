@@ -1,5 +1,5 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
   "bin": "firmware/prima3.bin",
-  "notes": "HOME 'Irrigation Today' line"
+  "notes": "WiFi kept after a GitHub install"
 }

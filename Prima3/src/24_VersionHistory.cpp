@@ -18,6 +18,14 @@
 static const char* VH_FILE = "/VersionHistory.txt";
 
 static const char VERSION_HISTORY[] PROGMEM = R"TXT(
+1.2.3  (5 Dec 2026)
+- INSTALL FROM GITHUB no longer loses the WiFi network: the built-in network
+  is now written into the saved networks at every start, so the GitHub
+  firmware (which has no passwords inside) finds it there. Before, the
+  controller came up in the Prima3-Setup hotspot after a GitHub install.
+- ABOUT: a long note from GitHub wraps in the Status line instead of
+  squeezing the FIRMWARE UPDATE table.
+
 1.2.2  (5 Dec 2026)
 - HOME: "Irrigation Suspend Status" is now "Irrigation Today" and gives one
   answer, the same as on SETTINGS: WATERING NOW (zone, until when),

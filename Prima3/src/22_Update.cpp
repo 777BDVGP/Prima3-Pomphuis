@@ -227,10 +227,10 @@ void MaintainFwUpdate(){
 // ─── ABOUT page block ────────────────────────────────────────────────────────
 void appendFwUpdateBlock(){
 	appendHtmlStr("<div style='text-align:center;font-weight:800;letter-spacing:2px;color:#0284c7;font-size:15px;margin:14px 0 4px'>FIRMWARE UPDATE</div>"
-	              "<table><tr><td>Installed</td><td>" FW_VERSION "</td></tr>"
+	              "<table style='table-layout:fixed;width:100%'><tr><td style='width:35%'>Installed</td><td>" FW_VERSION "</td></tr>"
 	              "<tr><td>On GitHub</td><td><span id='FWLATEST'>");
 	appendHtmlStr(FwLatest.c_str());
-	appendHtmlStr("</span></td></tr><tr><td>Status</td><td><span id='FWSTAT' style='font-size:12px'>");
+	appendHtmlStr("</span></td></tr><tr><td>Status</td><td><span id='FWSTAT' style='font-size:12px;white-space:normal;overflow-wrap:anywhere;display:inline-block'>");
 	appendHtmlStr(FwStatus.c_str());
 	appendHtmlStr("</span></td></tr></table>"
 	              "<div class='btns'>"

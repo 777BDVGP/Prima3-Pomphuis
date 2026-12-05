@@ -248,6 +248,34 @@ static bool deleteNet(const String& ssid){
 	return true;
 }
 
+// ── Built-in networks into /WiFiConfig.json (standard A2, 1.2.3) ─────────────
+// The PUBLIC firmware (INSTALL FROM GITHUB) has no wifi_secrets.h, so it knows
+// no network of its own: before 1.2.3 a GitHub install left the controller in
+// the setup hotspot.  Now every start writes the built-in networks into the
+// file (added when missing, brought up to date when the password / IP in the
+// firmware changed), so the public firmware finds them there.  The firmware
+// stays the source for the built-in ones, as before.
+static void seedKnownNets(){
+	if (KNOWN_NET_COUNT == 0) return;                  // public firmware: nothing to copy
+	WifiCfg nets[WIFI_MAX_NETS];
+	int n = loadNets(nets, WIFI_MAX_NETS);
+	bool changed = false;
+	for (int i = 0; i < KNOWN_NET_COUNT; i++){
+		WifiCfg k = knownToCfg(KNOWN_NETS[i]);
+		int j = -1;
+		for (int x = 0; x < n; x++) if (nets[x].ssid == k.ssid) { j = x; break; }
+		if (j < 0){
+			if (n >= WIFI_MAX_NETS) continue;
+			nets[n++] = k; changed = true;
+			SaveGenReport("WiFi: built-in network " + k.ssid + " copied to the saved networks");
+		} else if (nets[j].pass != k.pass || nets[j].dhcp != k.dhcp || nets[j].ip != k.ip ||
+		           nets[j].gw != k.gw || nets[j].sn != k.sn || nets[j].dns != k.dns){
+			nets[j] = k; changed = true;
+		}
+	}
+	if (changed) saveNets(nets, n);
+}
+
 // Saved networks first, then the built-in ones whose SSID is not saved.
 static int buildCandidates(WifiCfg* out){
 	int n = loadNets(out, WIFI_MAX_NETS);
@@ -537,6 +565,7 @@ bool SetupWiFi() {
 	WiFi.setHostname(WIFI_HOSTNAME);
 	WiFi.mode(WIFI_STA);
 	WiFi.setSleep(WIFI_PS_NONE);
+	seedKnownNets();                 // built-in networks into the file (survive a GitHub install)
 
 	// BOOT (GPIO 0) held LOW at power-on → setup hotspot (add / change a network).
 	if (digitalRead(ASPRESET) == LOW) {
