@@ -1,5 +1,5 @@
 {
-  "version": "1.2.5",
+  "version": "1.2.6",
   "bin": "firmware/prima3.bin",
-  "notes": "WiFi log lines show local time"
+  "notes": "Test box has its own name"
 }

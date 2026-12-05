@@ -18,6 +18,11 @@
 static const char* VH_FILE = "/VersionHistory.txt";
 
 static const char VERSION_HISTORY[] PROGMEM = R"TXT(
+1.2.6  (5 Dec 2026)
+- The test box has its own network name (prima3test.local). Before, both
+  controllers were called primapomphuis.local, so the mDNS link on ABOUT of
+  the pump house controller could open the test box.
+
 1.2.5  (5 Dec 2026)
 - General Log: the WiFi lines at start show the local time. Before, they
   were written before the time zone was set and showed 2 hours behind.

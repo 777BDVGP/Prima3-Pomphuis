@@ -54,7 +54,14 @@ struct KnownNet {
 	static const int KNOWN_NET_COUNT = 0;
 #endif
 
-#define WIFI_HOSTNAME        "primapomphuis"    // mDNS: http://primapomphuis.local/
+// 1.2.6: the test box (DEBUG 1) has its own name.  Before, both boards used
+// primapomphuis: the one that started second was renamed primapomphuis-2, so
+// the ABOUT link on production .118 opened the test box.
+#if DEBUG
+	#define WIFI_HOSTNAME    "prima3test"       // mDNS: http://prima3test.local/  (test box .120)
+#else
+	#define WIFI_HOSTNAME    "primapomphuis"    // mDNS: http://primapomphuis.local/
+#endif
 #define WIFI_SETUP_SSID      "Prima3-Setup"     // setup hotspot (open, 192.168.4.1)
 #define WIFI_CONFIG_FILE     "/WiFiConfig.json"
 #define WIFI_OLD_FILE        "/WifiSettings.json"   // pre-list file — deleted when the list is written
