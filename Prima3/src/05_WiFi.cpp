@@ -103,6 +103,50 @@ static void dropConnection(){
 	delay(300);
 }
 
+// ── Fast rejoin after a restart (standard A5, from RainGauge 1.12.3) ─────────
+// The AP joined last (SSID, BSSID, channel) is kept in RTC memory, which
+// survives a restart but not a power cut.  On a restart (nightly, watchdog,
+// update, REBOOT) SetupWiFi() first joins exactly that AP - no scan, well under
+// a second - and falls back to the full search if that fails within
+// WIFI_FAST_MS or the AP is weaker than ROAM_WEAK_DBM.  After a power-on the
+// full search runs.  The password is never kept here.
+#ifndef ROAM_WEAK_DBM
+#define ROAM_WEAK_DBM    -75
+#endif
+#define WIFI_FAST_MAGIC  0x50334657UL   // "P3FW"
+#define WIFI_FAST_MS     8000UL
+struct FastNet { uint32_t magic; char ssid[33]; uint8_t bssid[6]; uint8_t channel; uint32_t check; };
+RTC_NOINIT_ATTR static FastNet rtcFast;
+
+static uint32_t fastCheck(const FastNet& f){
+	uint32_t h = 2166136261UL;
+	const uint8_t* p = (const uint8_t*)&f;
+	for (size_t i = 0; i < offsetof(FastNet, check); i++){ h ^= p[i]; h *= 16777619UL; }
+	return h;
+}
+
+static void fastRemember(const String& ssid){
+	memset(&rtcFast, 0, sizeof(rtcFast));
+	rtcFast.magic = WIFI_FAST_MAGIC;
+	strlcpy(rtcFast.ssid, ssid.c_str(), sizeof(rtcFast.ssid));
+	const uint8_t* b = WiFi.BSSID();
+	if (b) memcpy(rtcFast.bssid, b, 6);
+	rtcFast.channel = (uint8_t)WiFi.channel();
+	rtcFast.check   = fastCheck(rtcFast);
+}
+
+static void fastForget(){ rtcFast.magic = 0; }
+
+static bool waitConnectedMs(unsigned long ms){
+	unsigned long t = millis();
+	while (WiFi.status() != WL_CONNECTED) {
+		if (millis() - t > ms) return false;
+		delay(50);
+		digitalWrite(LEDOUT, !digitalRead(LEDOUT));
+	}
+	return true;
+}
+
 static bool joinWith(const WifiCfg& c){
 	DEBUG_PRINTF("WiFi: joining %s (%s)\n", c.ssid.c_str(), c.dhcp ? "DHCP" : c.ip.toString().c_str());
 	if (c.dhcp) WiFi.config(IPAddress(0,0,0,0), IPAddress(0,0,0,0), IPAddress(0,0,0,0));   // 0.0.0.0 = DHCP
@@ -114,8 +158,9 @@ static bool joinWith(const WifiCfg& c){
 	WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
 	WiFi.begin(c.ssid.c_str(), c.pass.c_str());
 	if (!waitConnected()) return false;
+	fastRemember(c.ssid);
 	SaveGenReport("WiFi: joined " + c.ssid + " via AP " + WiFi.BSSIDstr() +
-	              " (channel " + String(WiFi.channel()) + ", " + String(WiFi.RSSI()) + " dBm)");
+	              " (channel " + String(WiFi.channel()) + ", " + String(WiFi.RSSI()) + " dBm, full scan)");
 	return true;
 }
 
@@ -267,6 +312,43 @@ static bool joinRound(){
 		}
 	}
 	return false;
+}
+
+// Restart (not power-on): join the remembered AP directly - see "Fast rejoin".
+static bool fastRejoin(){
+	esp_reset_reason_t why = esp_reset_reason();
+	if (why == ESP_RST_POWERON || why == ESP_RST_BROWNOUT) { fastForget(); return false; }
+	if (rtcFast.magic != WIFI_FAST_MAGIC || rtcFast.check != fastCheck(rtcFast) || rtcFast.channel == 0) return false;
+
+	WifiCfg cand[WIFI_MAX_CAND];
+	int n = buildCandidates(cand);
+	int idx = -1;
+	for (int i = 0; i < n; i++) if (cand[i].ssid == rtcFast.ssid) { idx = i; break; }
+	if (idx < 0 || needsLearning(cand[idx])) { fastForget(); return false; }   // deleted, or gateway still unknown
+	const WifiCfg& c = cand[idx];
+
+	unsigned long t0 = millis();
+	if (c.dhcp) WiFi.config(IPAddress(0,0,0,0), IPAddress(0,0,0,0), IPAddress(0,0,0,0));
+	else        WiFi.config(c.ip, c.gw, c.sn, c.dns);
+	WiFi.setScanMethod(WIFI_FAST_SCAN);
+	WiFi.begin(c.ssid.c_str(), c.pass.c_str(), rtcFast.channel, rtcFast.bssid, true);
+	if (!waitConnectedMs(WIFI_FAST_MS)) {
+		dropConnection();
+		fastForget();
+		SaveGenReport("WiFi: fast rejoin of " + c.ssid + " failed - full scan");
+		return false;
+	}
+	if (WiFi.RSSI() < ROAM_WEAK_DBM) {          // remembered AP is weak now: look for a stronger one
+		SaveGenReport("WiFi: fast rejoin " + c.ssid + " via AP " + WiFi.BSSIDstr() + " is weak (" + String(WiFi.RSSI()) +
+		              " dBm) - full scan for a stronger access point");
+		dropConnection();
+		fastForget();
+		return false;
+	}
+	WiFiSource = c.builtIn ? "built-in, fast rejoin" : "saved, fast rejoin";
+	SaveGenReport("WiFi: fast rejoin " + c.ssid + " via AP " + WiFi.BSSIDstr() + " (channel " + String(WiFi.channel()) +
+	              ", " + String(WiFi.RSSI()) + " dBm) in " + String((millis() - t0) / 100 / 10.0, 1) + " s");
+	return true;
 }
 
 // ── Setup hotspot ────────────────────────────────────────────────────────────
@@ -471,7 +553,9 @@ bool SetupWiFi() {
 			DEBUG_PRINTF("WiFi: round %d failed - retry in %lu s\n", round, WIFI_ROUND_GAP_MS / 1000);
 			delay(WIFI_ROUND_GAP_MS);
 		}
-		if (joinRound()) {
+		bool joined = (round == 0) && fastRejoin();   // restart: remembered AP, no scan
+		if (!joined) joined = joinRound();
+		if (joined) {
 			HeartbeatSetMode(HB_MODE_NORMAL);   // blue — WiFi joined, running normally
 			digitalWrite(LEDOUT, HIGH);
 			delay(500);
@@ -725,7 +809,7 @@ static void wifiRoamStep(){
 	if (WiFi.status() == WL_CONNECTED){
 		roamState  = 0;
 		roamLastMs = now;
-		do{}while(0);
+		fastRemember(roamSsid);   // a restart rejoins this AP
 		SaveGenReport("WiFi: now on AP " + WiFi.BSSIDstr() + " (channel " + String(WiFi.channel()) + ", " + String(WiFi.RSSI()) + " dBm)");
 		return;
 	}

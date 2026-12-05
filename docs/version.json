@@ -1,5 +1,5 @@
 {
-  "version": "1.1.7",
+  "version": "1.2.1",
   "bin": "firmware/prima3.bin",
-  "notes": "1.1.7: weak signal -> move to a stronger access point; VersionHistory.txt on FILES"
+  "notes": "1.2.1: Home Assistant link (off until ticked), faster WiFi rejoin after a restart, ABOUT in the standard order, SETTINGS fits a phone"
 }

@@ -254,7 +254,7 @@ inline char webSocketScript[] PROGMEM = R"=====(
 				const cell = document.createElement("td");
 				cell.colSpan = 2;
 				cell.textContent = parameter.sectionHeader;
-				cell.style.cssText = "font-weight:bold;padding:4px 6px;text-align:left;";
+				cell.style.cssText = "font-weight:bold;padding:4px 6px;text-align:left;white-space:normal;";  // long headings wrap on a phone
 				row.appendChild(cell);
 				tableElement.appendChild(row);
 				continue;
@@ -271,8 +271,11 @@ inline char webSocketScript[] PROGMEM = R"=====(
 				row.appendChild(cell);
 			}
 
+			// grouped:true (WT_CheckEditRow) -> tick box + value in ONE <td>, so the
+			// row has no extra column sticking out on the right (same as Hydro17).
+			let groupCell = null;
 			for (const input of parameter.inputs) {
-				const cell = document.createElement("td");
+				const cell = (parameter.grouped && groupCell) ? groupCell : document.createElement("td");
 
 				if (input.type === "select") {
 					const inputElement = document.createElement("select");
@@ -295,10 +298,13 @@ inline char webSocketScript[] PROGMEM = R"=====(
 						inputElement.checked = (input.value === "true");
 					}
 					for (const a of (input.attributes || [])) { inputElement.setAttribute(a.n, a.v); }
+					if (cell === groupCell) { inputElement.style.marginLeft = "6px"; }
+					inputElement.style.verticalAlign = parameter.grouped ? "middle" : "";
 					cell.appendChild(inputElement);
 				}
 
-				row.appendChild(cell);
+				if (cell !== groupCell) row.appendChild(cell);
+				if (parameter.grouped) groupCell = cell;
 			}
 
 			tableElement.appendChild(row);

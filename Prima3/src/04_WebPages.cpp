@@ -533,7 +533,7 @@ void WT_CheckEditRow(PageVar *cbPv, PageVar *valPv, const char* typeOverride){
 	String idCb  = cbPv->Var->GetID("");
 	String idIn  = valPv->Var->GetID("");
 	String nameStr = valPv->Var->GetName();
-	WT_StartLine();
+	appendToPageBuf("{grouped:true,");   // tick box + value share one <td> (JS)
 	WT_Column(WT_LABEL, WT_FIRST, WT_LAST, "text",
 	          valPv->Var->GetDescription().c_str(), idL.c_str(),
 	          "", valPv);

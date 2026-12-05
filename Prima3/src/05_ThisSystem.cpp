@@ -205,6 +205,8 @@ void AddRoutes(){
 	server.on("/pumpstart",          handlePumpStart);        // Remote start API  (12_Settings.cpp)
 	server.on("/pumpstop",           handlePumpStop);         // Remote stop API   (12_Settings.cpp)
 	server.on("/pumpstatus",         handlePumpStatus);       // Remote status API (12_Settings.cpp)
+	server.on("/api/ha/cmd", HTTP_POST, handleApiHACmd);      // Home Assistant switch commands (23_HomeAssistant.cpp)
+	server.on("/api/ha",     HTTP_GET,  handleApiHA);         // Home Assistant JSON            (23_HomeAssistant.cpp)
 	server.on("/wifi",               handleWifiNets);         // WiFi Networks page (05_WiFi.cpp)
 	server.on("/wifinet/add",    HTTP_POST, handleWifiNetAdd);    // Add a network    (05_WiFi.cpp)
 	server.on("/wifinet/delete", HTTP_POST, handleWifiNetDelete); // Delete a network (05_WiFi.cpp)

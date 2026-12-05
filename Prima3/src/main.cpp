@@ -207,6 +207,7 @@ void setup(){
 		SetupWebPage();            // Register HTTP routes and open WebSocket
 		SetupNTFY();               // Create NTFY queue and launch NtfyTask (16_Ntfy.cpp)
 		SetupRainGauge();          // Create rain-gauge queues and launch RainGaugeTask (17_RainGauge.cpp)
+		SetupHA();                 // Home Assistant buffers + /HA.json last runs (23_HomeAssistant.cpp)
 		IrrigationInit();          // Repair any stale schedule dates after reboot
 		// CreatePresureSensors() moved to InitFileSystem() — must run before CreateNtfyParams()
 		UpdateTimerTimes();        // Apply loaded timer durations to Timer[] array
@@ -267,6 +268,7 @@ void loop(){
 		MaintainRainGauge();             // RAIN_OK_DO_IRRI from the rain gauge, polled hourly     (17_RainGauge.cpp)
 		MaintainFwUpdate();              // ABOUT firmware CHECK / INSTALL (blocking, by hand) + restart after upload (22_Update.cpp)
 		MaintainWifiNets();              // Apply WiFi network ADD / DELETE from the /wifi page    (05_WiFi.cpp)
+		MaintainHA();                    // Home Assistant: commands, last-run tracker, JSON       (23_HomeAssistant.cpp)
 	}
 
 	MaintainWebService();               // ArduinoOTA + web/WebSocket upkeep, self-timed (04_WebPages.cpp)

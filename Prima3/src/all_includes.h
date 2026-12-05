@@ -26,4 +26,5 @@
 #include "16_Ntfy.h"        // NTFY.sh push notifications, NtfyParams
 #include "17_RainGauge.h"   // RAIN_OK_DO_IRRI from the RainGauge_PIO unit (hourly)
 #include "22_Update.h"      // ABOUT firmware update: GitHub check/install + .bin upload
+#include "23_HomeAssistant.h" // Home Assistant: GET /api/ha + POST /api/ha/cmd (FW 1.2.0)
 #include "forward_decls.h"  // All cross-file forward declarations (see CLAUDE.md)

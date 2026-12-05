@@ -159,8 +159,9 @@ static void buildProjectInfoDiv() {
     snprintf(buildDate, sizeof(buildDate), "%s %s %s %s", bDay, bMon, bYr, __TIME__);
 
     // Same look as the FIRMWARE UPDATE block (appendFwUpdateBlock, 22_Update.cpp).
-    appendHtmlStr("<div style='text-align:center;font-weight:800;letter-spacing:2px;color:#0284c7;font-size:15px;margin:14px 0 4px'>PROJECT DETAILS</div>"
+    appendHtmlStr("<div style='text-align:center;font-weight:800;letter-spacing:2px;color:#0284c7;font-size:15px;margin:14px 0 4px'>PROJECT</div>"
                   "<table><tr><td>Project</td><td>Prima3 Pomphuis</td></tr>"
+                  "<tr><td>Version</td><td>" FW_VERSION "</td></tr>"
                   "<tr><td>Build Date</td><td>");
     appendHtmlStr(buildDate);
     appendHtmlStr("</td></tr>"
@@ -194,6 +195,49 @@ static void buildNetworkDiv() {
     appendHtmlStr("</td></tr></table>");
 }
 
+// -----------------------------------------------------------------------------
+// buildMemoryDiv  (standard B3: only with SETTINGS "Show Memory on ABOUT")
+// Snapshot at page load: uptime, heap free / lowest since start / largest block,
+// PSRAM.  Reload the page to refresh.
+// -----------------------------------------------------------------------------
+static void aboutLine(const char* label, const String& value){
+    appendHtmlStr("<tr><td>");
+    appendHtmlStr(label);
+    appendHtmlStr("</td><td>");
+    appendHtmlStr(value.c_str());
+    appendHtmlStr("</td></tr>");
+}
+
+static void buildMemoryDiv() {
+    uint32_t s = (uint32_t)(esp_timer_get_time() / 1000000LL);
+    char up[32];
+    snprintf(up, sizeof(up), "%lu d %02lu:%02lu:%02lu", (unsigned long)(s / 86400), (unsigned long)(s / 3600 % 24),
+             (unsigned long)(s / 60 % 60), (unsigned long)(s % 60));
+    appendHtmlStr("<div style='text-align:center;font-weight:800;letter-spacing:2px;color:#0284c7;font-size:15px;margin:14px 0 4px'>MEMORY</div><table>");
+    aboutLine("Uptime",                 String(up));
+    aboutLine("Heap Free",              String(ESP.getFreeHeap())     + " B");
+    aboutLine("Heap Lowest since Start", String(ESP.getMinFreeHeap())  + " B");
+    aboutLine("Heap Largest Block",     String(ESP.getMaxAllocHeap()) + " B");
+    if (ESP.getPsramSize() > 0)
+        aboutLine("PSRAM Free", String(ESP.getFreePsram() / 1024) + " of " + String(ESP.getPsramSize() / 1024) + " KB");
+    appendHtmlStr("</table>");
+}
+
+// -----------------------------------------------------------------------------
+// buildConnectionDiv  (standard B4): is this browser on the home network?
+// Same subnet as the controller = home network; anything else came in from
+// outside (port forward / VPN through the router).
+// -----------------------------------------------------------------------------
+static void buildConnectionDiv(AsyncWebServerRequest *request) {
+    IPAddress rip  = request->client()->remoteIP();
+    uint32_t  mask = (uint32_t)WiFi.subnetMask();
+    bool home = mask != 0 && (((uint32_t)rip & mask) == ((uint32_t)WiFi.localIP() & mask));
+    appendHtmlStr("<div style='text-align:center;font-weight:800;letter-spacing:2px;color:#0284c7;font-size:15px;margin:14px 0 4px'>YOUR CONNECTION</div><table>");
+    aboutLine("Your Address", rip.toString());
+    aboutLine("Connected from", home ? String("home network") : String("outside (through the router)"));
+    appendHtmlStr("</table>");
+}
+
 // =============================================================================
 // About Page — Route Handler
 // =============================================================================
@@ -201,10 +245,13 @@ static void buildNetworkDiv() {
 // -----------------------------------------------------------------------------
 // handleAbout  (GET /about)
 // Builds and serves the About page:
-//   1. OTA info table (read-only, 2 columns via WT_* system)
-//   2. REBOOT button
-//   3. NETWORK, FIRMWARE UPDATE, buttons
-//   4. PROJECT DETAILS (Project, Build Date, PCB, Board)
+// Standard ABOUT order (STANDARD.md B):
+//   1. PC UPLOAD (OTA)   only with SETTINGS "Show PC Upload (OTA) on ABOUT"
+//   2. NETWORK
+//   3. MEMORY            only with SETTINGS "Show Memory on ABOUT"
+//   4. YOUR CONNECTION
+//   5. FIRMWARE UPDATE
+//   6. PROJECT (Project, Version, Build Date, PCB, Board), then REBOOT
 // -----------------------------------------------------------------------------
 void handleAbout(AsyncWebServerRequest *request) {
     if (!beginHtmlStream(request)) return;
@@ -216,11 +263,16 @@ void handleAbout(AsyncWebServerRequest *request) {
     appendHtmlStr(webSocketScript);               
     // PC upload (ArduinoOTA) rows: only with SETTINGS "Show PC Upload (OTA) on
     // ABOUT".  ArduinoOTA itself stays on either way — hiding is cosmetic.
-    if (Params->ShowOtaInfo) appendHtmlBuf(PageBuf, getPageBufLen());
+    if (Params->ShowOtaInfo){
+        appendHtmlStr("<div style='text-align:center;font-weight:800;letter-spacing:2px;color:#0284c7;font-size:15px;margin:14px 0 4px'>PC UPLOAD (OTA)</div>");
+        appendHtmlBuf(PageBuf, getPageBufLen());
+    }
     buildNetworkDiv();                            // NETWORK
+    if (Params->ShowSysInfo) buildMemoryDiv();    // MEMORY
+    buildConnectionDiv(request);                  // YOUR CONNECTION
     appendFwUpdateBlock();                        // FIRMWARE UPDATE (22_Update.cpp)
+    buildProjectInfoDiv();                        // PROJECT
     webRebootButton();                            
-    buildProjectInfoDiv();                        
     appendHtmlStr(webHTMLEnd);
     sendHtmlPage(request);
 }

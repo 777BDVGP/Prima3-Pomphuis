@@ -18,6 +18,32 @@
 static const char* VH_FILE = "/VersionHistory.txt";
 
 static const char VERSION_HISTORY[] PROGMEM = R"TXT(
+1.2.1  (5 Dec 2026)
+- Faster back on WiFi after a restart: the controller remembers the access
+  point it was on and joins it again directly (well under a second) instead
+  of searching all channels. After a power cut, or when that access point is
+  weak (below -75 dBm), it still searches for the strongest one.
+- ABOUT in the same order as all projects: PC Upload, Network, Memory, Your
+  Connection, Firmware Update, Project, then REBOOT. New: YOUR CONNECTION
+  (home network or outside), MEMORY (only with the new SETTINGS tick "Show
+  Memory on ABOUT"), and the version number under PROJECT.
+
+1.2.0  (3 Dec 2026)
+- Home Assistant link (SETTINGS "Home Assistant Link", off by default):
+  Home Assistant reads /api/ha every 30 seconds - borehole pump per user
+  (pumping now, last run, reason, runs and minutes today), tank level, floats,
+  last tank fill (from % to %, how long), filter pump and pressure, irrigation
+  (zone running, next zone, last zone, last skip and why), system status.
+- Switching from Home Assistant (/api/ha/cmd): borehole pump, each zone,
+  suspend irrigation, filter pump, system on / off. Only with the
+  "HA Command Key" from SETTINGS; the normal safety rules still apply and
+  every command is written in the General Log as "HA: ...".
+- SETTINGS and NTFY: the tick box and its value (Rain Gauge IP, NTFY alert
+  limits) now sit together in the Value column - no column sticking out on
+  the right, also on a phone. Long section headings now wrap, so SETTINGS
+  fits a phone screen without scrolling sideways.
+- New file HA.json: last runs and today's counters (kept over a restart).
+
 1.1.7  (29 Nov 2026)
 - Weak WiFi signal (below -75 dBm for 3 minutes): the controller looks for a
   stronger access point of the same network and moves to it.

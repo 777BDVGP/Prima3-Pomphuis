@@ -287,6 +287,11 @@ void TestInPins();
 void TestingTask(void *pvParameters);
 
 // ─── 17_RainGauge.cpp ─────────────────────────────────────────────────────────
+void   SetupHA();                                         // 23_HomeAssistant.cpp
+void   MaintainHA();
+void   HA_NoteIrrigation(const String& entry);
+void   handleApiHA(AsyncWebServerRequest *request);
+void   handleApiHACmd(AsyncWebServerRequest *request);
 void   SetupRainGauge();
 void   RainGaugeTask(void *pvParameters);
 void   MaintainRainGauge();

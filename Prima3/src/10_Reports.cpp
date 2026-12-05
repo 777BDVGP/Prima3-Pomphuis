@@ -153,6 +153,7 @@ void append_Form_ViewIrrigationReport() {
 }
 
 void SaveIrrigationReport(String p_entry) {
+	HA_NoteIrrigation(p_entry);   // keeps the last "Skipped:" reason for Home Assistant (23_HomeAssistant.cpp)
 	if (Params->LogIrrigationEvents) {
 		String Message = MakeTimestamp() + " " + p_entry;
 		File f = SPIFFS.open(StrIrrigationLog, "a");

@@ -60,6 +60,9 @@ void AllParams::WriteData()
 	doc["RainGaugeEnable"]     = RainGaugeEnable;
 	doc["RainGaugeURL"]        = RainGaugeURL;
 	doc["ShowOtaInfo"]         = ShowOtaInfo;
+	doc["ShowSysInfo"]         = ShowSysInfo;
+	doc["HAEnable"]            = HAEnable;
+	doc["HAKey"]               = HAKey;
 
 	if (ChannelDataFile)
 	{
@@ -100,6 +103,10 @@ void AllParams::ReadData()
 				if ( doc["RainGaugeEnable"].as<String>()     != "null" ){ RainGaugeEnable     = (doc["RainGaugeEnable"].as<String>() == "true"); }
 				if ( doc["RainGaugeURL"].as<String>()        != "null" ){ RainGaugeURL        = doc["RainGaugeURL"].as<String>(); }
 				if ( doc["ShowOtaInfo"].as<String>()         != "null" ){ ShowOtaInfo         = (doc["ShowOtaInfo"].as<String>() == "true"); }
+				if ( doc["ShowSysInfo"].as<String>()         != "null" ){ ShowSysInfo         = (doc["ShowSysInfo"].as<String>() == "true"); }
+				if ( doc["HAEnable"].as<String>()            != "null" ){ HAEnable            = (doc["HAEnable"].as<String>() == "true"); }
+				if ( doc["HAKey"].as<String>()               != "null" ){ HAKey               = doc["HAKey"].as<String>(); }
+				if ( HAKey.length() == 0 ) HAKey = "none";   // an empty value draws no input box on SETTINGS
 			}
 			else
 			{
@@ -163,8 +170,17 @@ void MapSettingsPage(){
 			case SET_SHOW_OTA:
 				SettingsList[i].Var = new PageElement(&Params->ShowOtaInfo, F("Show PC Upload (OTA) on ABOUT"), "", &SetStyle, i+ID_SETTINGS);
 				break;
+			case SET_SHOW_SYS:
+				SettingsList[i].Var = new PageElement(&Params->ShowSysInfo, F("Show Memory on ABOUT"), "", &SetStyle, i+ID_SETTINGS);
+				break;
 			case SET_RAINGAUGE_STAT:
 				SettingsList[i].Var = new PageElement(&RainGaugeStatus, F("Rain Gauge Status"), "", &RainGaugeStatStyle, i+ID_SETTINGS);
+				break;
+			case SET_HA_ENABLE:
+				SettingsList[i].Var = new PageElement(&Params->HAEnable, F("Home Assistant Link (/api/ha)"), "", &SetStyle, i+ID_SETTINGS);
+				break;
+			case SET_HA_KEY:
+				SettingsList[i].Var = new PageElement(&Params->HAKey, F("HA Command Key (none = no switching)"), "", &SetStyle, i+ID_SETTINGS);
 				break;
 		}
 	}
@@ -262,6 +278,11 @@ void WT_SETUP_Settings(){
 
 	WT_SectionHeader("ABOUT page");
 	WT_EditRow(&SettingsList[SET_SHOW_OTA]);
+	WT_EditRow(&SettingsList[SET_SHOW_SYS]);
+
+	WT_SectionHeader("Home Assistant  (read: /api/ha  -  switch: /api/ha/cmd with the key)");
+	WT_EditRow(&SettingsList[SET_HA_ENABLE]);
+	WT_EditRow(&SettingsList[SET_HA_KEY]);
 	WT_EndPage();
 }
 

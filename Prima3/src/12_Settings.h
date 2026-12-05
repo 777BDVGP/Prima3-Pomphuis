@@ -35,7 +35,12 @@ public:
 	String RainGaugeURL     = "http://192.168.1.124/";   // RainGauge_PIO unit
 
 	// ── ABOUT page ──────────────────────────────────────────────────────────
+	bool   ShowSysInfo      = false;   // ABOUT: show the MEMORY block (uptime, heap)
 	bool   ShowOtaInfo      = false;   // ABOUT: show the PC-upload (ArduinoOTA) rows — upload works either way
+
+	// ── Home Assistant (23_HomeAssistant.cpp, FW 1.2.0) ─────────────────────
+	bool   HAEnable         = false;   // off -> /api/ha and /api/ha/cmd answer 404
+	String HAKey            = "none";  // key HA must send with every command; "none" / empty = no commands (an empty value draws no input box)
 
 };
 
@@ -58,7 +63,12 @@ public:
 
 	#define SET_SHOW_OTA         10   // ABOUT: show the PC-upload (OTA) rows checkbox
 
-	#define PAGE_VAR_SETTINGS 11  // Total number of settings page PageVar entries
+	#define SET_HA_ENABLE        11   // Home Assistant link on/off checkbox
+	#define SET_HA_KEY           12   // Home Assistant command key
+
+	#define SET_SHOW_SYS         13   // ABOUT: show the MEMORY block checkbox
+
+	#define PAGE_VAR_SETTINGS 14  // Total number of settings page PageVar entries
 
 // =============================================================================
 // Static Page Build Buffer  (WT_* table content only)
