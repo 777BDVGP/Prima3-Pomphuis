@@ -1,5 +1,5 @@
 {
   "version": "1.2.2",
   "bin": "firmware/prima3.bin",
-  "notes": "1.2.2: HOME 'Irrigation Today' shows the same answer as SETTINGS - watering now, suspended, rain gauge skip, or OK to water with the next zone"
+  "notes": "HOME 'Irrigation Today' line"
 }
