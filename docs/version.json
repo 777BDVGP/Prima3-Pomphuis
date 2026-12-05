@@ -1,5 +1,5 @@
 {
-  "version": "1.2.4",
+  "version": "1.2.5",
   "bin": "firmware/prima3.bin",
-  "notes": "Suspend calendar waits for the clock"
+  "notes": "WiFi log lines show local time"
 }

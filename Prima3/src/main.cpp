@@ -174,8 +174,14 @@ void setup(){
 		delay(5000);   // Allow USB CDC to enumerate before first Serial output
 	#endif
 
+	// 1.2.5: time zone first, so log lines written before SetupTime() (the
+	// WiFi join lines) show local time, not UTC (2 h behind).  The clock
+	// itself survives a software restart; SetupTime() sets the same zone.
+	setenv("TZ", "SAST-2", 1);
+	tzset();
+
 	// ── 2. GPIO initialisation ───────────────────────────────────────────────
-	InitHardware(); 
+	InitHardware();
 
 	// ── 3. SPIFFS + JSON object creation ─────────────────────────────────────
 	InitFileSystem();

@@ -18,6 +18,10 @@
 static const char* VH_FILE = "/VersionHistory.txt";
 
 static const char VERSION_HISTORY[] PROGMEM = R"TXT(
+1.2.5  (5 Dec 2026)
+- General Log: the WiFi lines at start show the local time. Before, they
+  were written before the time zone was set and showed 2 hours behind.
+
 1.2.4  (5 Dec 2026)
 - The suspend calendar waits for the real time after a start. Before, the
   clock read 1 Jan 1970 (a Thursday) for the first minute, so the Thursday
