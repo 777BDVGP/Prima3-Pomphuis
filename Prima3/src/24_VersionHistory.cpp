@@ -18,6 +18,13 @@
 static const char* VH_FILE = "/VersionHistory.txt";
 
 static const char VERSION_HISTORY[] PROGMEM = R"TXT(
+1.2.2  (5 Dec 2026)
+- HOME: "Irrigation Suspend Status" is now "Irrigation Today" and gives one
+  answer, the same as on SETTINGS: WATERING NOW (zone, until when),
+  SUSPENDED (by hand or by the calendar, with the day), NO IRRIGATION
+  (rain gauge, with the reason), WATERING ANYWAY (rain gauge says skip but no
+  zone follows it) or OK TO WATER with the next zone and time.
+
 1.2.1  (5 Dec 2026)
 - Faster back on WiFi after a restart: the controller remembers the access
   point it was on and joins it again directly (well under a second) instead

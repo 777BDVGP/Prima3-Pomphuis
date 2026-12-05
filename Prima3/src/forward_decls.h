@@ -296,3 +296,4 @@ void   SetupRainGauge();
 void   RainGaugeTask(void *pvParameters);
 void   MaintainRainGauge();
 bool   AnyZoneRespectsRain();
+String IrrigationTodayText(String& style);   // 17_RainGauge.cpp - HOME + SETTINGS "Irrigation Today"

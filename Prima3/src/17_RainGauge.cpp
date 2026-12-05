@@ -61,6 +61,62 @@ void SetupRainGauge() {
 	else               DEBUG_PRINTLN(F("RainGaugeTask creation FAILED"));
 }
 
+// "Irrigation Today" - ONE answer for HOME and SETTINGS (1.2.2).  First match wins:
+//   watering now (green) -> suspended by hand / Home Assistant (yellow) ->
+//   suspended by the calendar (yellow) -> rain gauge skip, zones follow it (red) ->
+//   rain gauge skip, no zone follows it (orange) -> OK to water + next zone (green).
+static String whenText(const String& dt){            // "YYYY-MM-DD HH:MM" -> "today 10:00"
+	if (dt.length() < 16) return dt;
+	String d = dt.substring(0, 10), t = dt.substring(11, 16);
+	if (d == GetCurrentDate(0)) return "today " + t;
+	if (d == GetCurrentDate(1)) return "tomorrow " + t;
+	return d.substring(8, 10) + "-" + d.substring(5, 7) + " " + t;
+}
+
+String IrrigationTodayText(String& style){
+	if (!IrriObject || !SheduleObject || !DaysSuspend || !Params){ style = ATT_WHITE; return "-"; }
+	int run = IrriActivityLine;
+	if (run >= 0 && run < IRRIGATE_SELECTIONS){
+		style = ATT_GREEN;
+		String until = SheduleObject->IrrigateShedule[run].StopDateTime;
+		return "WATERING NOW - " + IrriObject->Selection[run].SelectDescription +
+		       (until.length() >= 16 ? " until " + until.substring(11, 16) : String(""));
+	}
+	if (SUSPEND_IRRI){
+		style = ATT_YELLOW;
+		if (CalendarSuspendActive){
+			int wd = WeekDay - 1;
+			String day = (wd >= 0 && wd < 7) ? DaysSuspend->SuspendingDay[wd].Day : String("");
+			return "SUSPENDED - calendar" + (day.length() ? " (" + day + ")" : String(""));
+		}
+		return "SUSPENDED - by hand (RESUME on IRRIGATION)";
+	}
+	if (Params->RainGaugeEnable && !RAIN_OK_DO_IRRI){
+		String why = RainGaugeReason;                      // "Skip - soil still has water: 10.9 of 12.0 mm used"
+		if (why.startsWith("Skip - ")) why = why.substring(7);
+		int c = why.indexOf(':'); if (c > 0) why = why.substring(0, c);
+		if (AnyZoneRespectsRain()){
+			style = ATT_RED;
+			return "NO IRRIGATION - rain gauge" + (why.length() ? ": " + why : String(""));
+		}
+		style = ATT_ORANGE;
+		return "WATERING ANYWAY - no zone follows the rain gauge";
+	}
+	style = ATT_GREEN;
+	int nextZ = -1; String nextAt = "";
+	for (int x = 0; x < IRRIGATE_SELECTIONS; x++){
+		if (IrriObject->Selection[x].Status   == IRRI_STATUS_ACTIVE &&
+		    IrriObject->Selection[x].OperMode == IRRI_MODE_SHEDULE &&
+		    SheduleObject->IrrigateShedule[x].ShedStat == SHED_STATUS_DEACTIVE){
+			String at = GetScheduledDateAndTime(x);
+			if (nextZ < 0 || at < nextAt){ nextZ = x; nextAt = at; }
+		}
+	}
+	String s = Params->RainGaugeEnable ? "OK TO WATER" : "OK TO WATER (rain gauge off)";
+	if (nextZ >= 0) s += " - next " + IrriObject->Selection[nextZ].SelectDescription + " " + whenText(nextAt);
+	return s;
+}
+
 // True when at least one active, scheduled zone has "Respect Rain Gauge Recommendation = Yes" —
 // only those zones are skipped when the gauge says so.
 bool AnyZoneRespectsRain(){
@@ -96,12 +152,8 @@ void MaintainRainGauge()
 	// Badge on the Settings page: green = Prima3 may irrigate, red = skip today,
 	// orange = the gauge says skip but no active scheduled zone has
 	// "Respect Rain Gauge Recommendation = Yes", so the zones water anyway (seen 2026-11-28).
-	if (!Params->RainGaugeEnable)  RainGaugeBadge = "IRRIGATE  (rain gauge off)";
-	else if (RAIN_OK_DO_IRRI)      RainGaugeBadge = "IRRIGATE";
-	else if (AnyZoneRespectsRain()) RainGaugeBadge = "NO IRRIGATION TODAY";
-	else                           RainGaugeBadge = "SKIP - but no zone has Respect Rain Gauge Recommendation = Yes";
-	if (RAIN_OK_DO_IRRI || !Params->RainGaugeEnable) RainGaugeBadgeStyle = ATT_GREEN;
-	else RainGaugeBadgeStyle = AnyZoneRespectsRain() ? ATT_RED : ATT_ORANGE;
+	// 1.2.2: the same text as "Irrigation Today" on HOME (IrrigationTodayText).
+	RainGaugeBadge = IrrigationTodayText(RainGaugeBadgeStyle);
 
 	if (!Params->RainGaugeEnable || RainGaugeReqQueue == NULL)
 	{

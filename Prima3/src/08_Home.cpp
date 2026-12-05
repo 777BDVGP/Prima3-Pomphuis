@@ -109,7 +109,7 @@ void MapHomePage(){
 			case HOME_BOREHOLERETR:
 				HomeList[i].Var = new PageElement(&StrBoreholeRetry,         F("Borehole Retry Time:"),     DefaultStyle, &StrBoreholeRetryAtt,         i + ID_HOME); break;
 			case HOME_SUSPENDSTAT:
-				HomeList[i].Var = new PageElement(&StrSuspendStatus,         F("Irrigation Suspend Status:"), DefaultStyle, &StrSuspendStatusAtt,         i + ID_HOME); break;
+				HomeList[i].Var = new PageElement(&StrSuspendStatus,         F("Irrigation Today:"), DefaultStyle, &StrSuspendStatusAtt,         i + ID_HOME); break;
 			// case HOME_RAININLASTDA:
 			// 	HomeList[i].Var = new PageElement(&StrRaininlastdays, F("Rain in last 2 days:"), DefaultStyle, &StrRaininlastdaysAtt, i+ID_HOME); break;
 		}
@@ -344,14 +344,9 @@ void MaintainHomePage(){
 	}
 
 	// ── Suspend Status ────────────────────────────────────────────────────────
-	if (SUSPEND_IRRI){
-		StrSuspendStatus    = "No Irrigation Today";
-		StrSuspendStatusAtt = ATT_YELLOW;
-	}
-	else{
-		StrSuspendStatus    = "Normal Irrigation";
-		StrSuspendStatusAtt = ATT_GREEN;
-	}
+	// "Irrigation Today": suspended / rain gauge / OK to water - the same text as
+	// on SETTINGS (17_RainGauge.cpp IrrigationTodayText, 1.2.2).
+	StrSuspendStatus = IrrigationTodayText(StrSuspendStatusAtt);
 
 	// ── Rain in Last 2 Days (not fitted) ─────────────────────────────────────
 	StrRaininlastdays    = " ";
