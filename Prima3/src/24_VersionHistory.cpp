@@ -18,6 +18,11 @@
 static const char* VH_FILE = "/VersionHistory.txt";
 
 static const char VERSION_HISTORY[] PROGMEM = R"TXT(
+1.2.7  (14 Dec 2026)
+- HOME on a phone: the descriptions get more room and no longer break in
+  the middle of a word; a long value wraps; INSTANT VALUES is above the
+  values.
+
 1.2.6  (5 Dec 2026)
 - The test box has its own network name (prima3test.local). Before, both
   controllers were called primapomphuis.local, so the mDNS link on ABOUT of

@@ -24,8 +24,15 @@ void handleRoot(AsyncWebServerRequest *request){
 	resetHtmlBuf();
 	appendHtmlStr(webHeadPage);
 	append_FileAction(FA_MESS_06);
-	appendMainPageSel(PS_HOME);               
-	appendHtmlStr(webSocketScript);           
+	appendMainPageSel(PS_HOME);
+	// 1.2.7: phone layout - the description gets 45 % and does not break inside
+	// words; a long value (e.g. the rain-gauge reason) wraps instead of pushing
+	// the values column wide; INSTANT VALUES sits above the value badges.
+	appendHtmlStr("<style>table td:first-child,table th:first-child{width:45%!important;word-break:normal!important;overflow-wrap:normal!important}"
+	              "table td:last-child{white-space:normal!important;text-align:right!important}"
+	              "table td:last-child label{display:inline-block;max-width:100%;text-align:center}"
+	              "table th:last-child{text-align:right!important}</style>");
+	appendHtmlStr(webSocketScript);
 	appendHtmlBuf(PageBuf, getPageBufLen());  
 	appendHtmlStr(webHTMLEnd);
 

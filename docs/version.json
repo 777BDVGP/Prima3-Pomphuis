@@ -1,5 +1,5 @@
 {
-  "version": "1.2.6",
+  "version": "1.2.7",
   "bin": "firmware/prima3.bin",
-  "notes": "Test box has its own name"
+  "notes": "1.2.7: HOME page fits a phone - wider descriptions, long values wrap, INSTANT VALUES above the values"
 }
